@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PreSalesX — 网新恒天 售前智能工作台</title>
+<style>
+/* ===== CSS Variables ===== */
+:root {
+  --brand-primary: #1a3a5c; --brand-primary-light: #2d5078;
+  --brand-accent: #2563eb; --brand-accent-light: #3b82f6;
+  --brand-accent-soft: #eff6ff;
+  --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1; --gray-400: #94a3b8; --gray-500: #64748b;
+  --gray-600: #475569; --gray-700: #334155; --gray-800: #1e293b; --gray-900: #0f172a;
+  --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --info: #3b82f6;
+  --sidebar-width: 240px; --header-height: 56px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px; color: var(--gray-700); background: var(--gray-100);
+  overflow: hidden; height: 100vh;
+}
+
+/* ===== Login Page ===== */
+.login-page {
+  display: flex; height: 100vh; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brand-primary) 0%, #0f2744 100%);
+}
+.login-card {
+  background: #fff; border-radius: var(--radius-lg); padding: 48px 40px;
+  width: 420px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo h1 { font-size: 24px; color: var(--brand-primary); font-weight: 700; }
+.login-logo p { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+.login-field { margin-bottom: 18px; }
+.login-field label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-600); margin-bottom: 6px; }
+.login-field input {
+  width: 100%; height: 42px; border: 1px solid var(--gray-300); border-radius: var(--radius-md);
+  padding: 0 14px; font-size: 14px; outline: none; transition: all 0.2s;
+}
+.login-field input:focus { border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.login-sso { margin-top: 8px; }
+.login-sso button {
+  width: 100%; height: 42px; border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  background: #fff; font-size: 13px; color: var(--gray-600); cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.login-sso button:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+.login-error {
+  padding: 10px 14px; border-radius: var(--radius-sm); background: #fef2f2;
+  color: var(--danger); font-size: 12px; margin-bottom: 16px; display: none; align-items: center; gap: 8px;
+}
+
+/* ===== App Layout ===== */
+.app { display: flex; height: 100vh; }
+.sidebar {
+  width: var(--sidebar-width); background: var(--brand-primary); color: #fff;
+  display: flex; flex-direction: column; flex-shrink: 0; user-select: none;
+}
+.sidebar-brand {
+  display: flex; align-items: center; gap: 12px; padding: 20px 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-brand-icon {
+  width: 36px; height: 36px; background: rgba(255,255,255,0.15);
+  border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; flex-shrink: 0;
+}
+.sidebar-brand-text { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.sidebar-brand-sub { font-size: 11px; opacity: 0.55; font-weight: 400; }
+.sidebar-nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border-radius: var(--radius-md); font-size: 13.5px; color: rgba(255,255,255,0.65);
+  cursor: pointer; transition: all 0.15s; text-decoration: none;
+}
+.nav-item:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.nav-item.active { color: #fff; background: var(--brand-accent); font-weight: 500; }
+.nav-item .badge {
+  margin-left: auto; background: var(--danger); color: #fff;
+  font-size: 10px; padding: 1px 7px; border-radius: 10px; font-weight: 500;
+}
+.nav-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 10px; }
+.sidebar-footer {
+  padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.sidebar-user-info { font-size: 12px; line-height: 1.4; }
+.sidebar-user-role { opacity: 0.5; font-size: 11px; }
+
+/* ===== Main ===== */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ===== Header ===== */
+.header {
+  height: var(--header-height); background: #fff; border-bottom: 1px solid var(--gray-200);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0;
+}
+.header-title { font-size: 16px; font-weight: 600; color: var(--gray-800); }
+.header-breadcrumb { font-size: 12px; color: var(--gray-400); }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.header-notify {
+  position: relative; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 18px; color: var(--gray-500); transition: all 0.15s;
+}
+.header-notify:hover { background: var(--gray-100); color: var(--gray-700); }
+.header-notify .dot {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--danger); border: 2px solid #fff;
+}
+.notify-dropdown {
+  display: none; position: absolute; top: 44px; right: 0; width: 340px; max-height: 380px;
+  background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200); overflow: hidden; z-index: 100;
+}
+.notify-dropdown.open { display: block; }
+.notify-dropdown-header {
+  padding: 14px 16px; border-bottom: 1px solid var(--gray-100);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600;
+}
+.notify-list { max-height: 300px; overflow-y: auto; }
+.notify-item { padding: 12px 16px; border-bottom: 1px solid var(--gray-50); cursor: pointer; }
+.notify-item:hover { background: var(--gray-50); }
+.notify-item.unread { background: var(--brand-accent-soft); }
+.notify-item-title { font-size: 12.5px; color: var(--gray-700); font-weight: 500; }
+.notify-item-meta { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+.notify-empty { padding: 32px 16px; text-align: center; color: var(--gray-400); font-size: 13px; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: var(--radius-sm); font-size: 13px;
+  cursor: pointer; border: none; font-weight: 500; transition: all 0.15s; white-space: nowrap;
+}
+.btn-primary { background: var(--brand-accent); color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline { background: #fff; border: 1px solid var(--gray-300); color: var(--gray-700); }
+.btn-outline:hover { border-color: var(--gray-400); background: var(--gray-50); }
+.btn-ghost { background: transparent; color: var(--gray-600); }
+.btn-ghost:hover { background: var(--gray-100); color: var(--gray-800); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+
+/* ===== Content ===== */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== Skeleton ===== */
+.skeleton { background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-sm); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skeleton-text { height: 14px; margin-bottom: 8px; }
+.skeleton-title { height: 20px; width: 40%; margin-bottom: 12px; }
+.skeleton-card { height: 80px; border-radius: var(--radius-lg); }
+.skeleton-row { height: 36px; margin-bottom: 8px; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 20px; text-align: center;
+}
+.empty-state-icon { font-size: 48px; color: var(--gray-300); margin-bottom: 16px; }
+.empty-state-title { font-size: 15px; color: var(--gray-500); font-weight: 500; margin-bottom: 6px; }
+.empty-state-desc { font-size: 12px; color: var(--gray-400); margin-bottom: 20px; }
+
+/* ===== Error State ===== */
+.error-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 20px; text-align: center;
+}
+.error-state-icon { font-size: 48px; color: var(--danger); margin-bottom: 16px; }
+.error-state-title { font-size: 15px; color: var(--gray-700); font-weight: 500; margin-bottom: 6px; }
+.error-state-desc { font-size: 12px; color: var(--gray-400); margin-bottom: 16px; }
+
+/* ===== Dashboard ===== */
+.work-content { flex: 1; overflow-y: auto; padding: 24px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: #fff; border-radius: var(--radius-lg); padding: 20px 24px;
+  box-shadow: var(--shadow-sm); display: flex; align-items: flex-start; gap: 16px;
+  border: 1px solid var(--gray-200); cursor: pointer; transition: all 0.15s;
+}
+.stat-card:hover { box-shadow: var(--shadow-md); border-color: var(--brand-accent-light); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.stat-icon.blue { background: var(--brand-accent-soft); color: var(--brand-accent); }
+.stat-icon.green { background: #ecfdf5; color: var(--success); }
+.stat-icon.orange { background: #fffbeb; color: var(--warning); }
+.stat-icon.purple { background: #f5f3ff; color: #7c3aed; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--gray-800); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+.stat-change { font-size: 11px; margin-top: 2px; }
+.stat-change.up { color: var(--success); } .stat-change.down { color: var(--danger); }
+
+.panel-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.panel {
+  background: #fff; border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow: hidden;
+}
+.panel.full { grid-column: 1 / -1; }
+.panel-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+.panel-body { padding: 20px; }
+.panel-body.nopad { padding: 0; }
+
+.activity-list { display: flex; flex-direction: column; }
+.activity-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.activity-item:last-child { border: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.activity-dot.blue { background: var(--brand-accent); }
+.activity-dot.green { background: var(--success); }
+.activity-dot.orange { background: var(--warning); }
+.activity-dot.purple { background: #7c3aed; }
+.activity-content { flex: 1; min-width: 0; }
+.activity-title { font-size: 13px; color: var(--gray-700); font-weight: 500; }
+.activity-meta { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+.activity-time { font-size: 11px; color: var(--gray-400); white-space: nowrap; }
+
+.todo-list { display: flex; flex-direction: column; }
+.todo-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100); font-size: 13px;
+}
+.todo-item:last-child { border: none; }
+.todo-checkbox {
+  width: 18px; height: 18px; border: 2px solid var(--gray-300);
+  border-radius: 50%; cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff;
+}
+.todo-checkbox.done { background: var(--success); border-color: var(--success); }
+.todo-text.urgent { color: var(--danger); font-weight: 500; }
+
+/* ===== Project Kanban ===== */
+.kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.kanban-col { background: var(--gray-50); border-radius: var(--radius-md); padding: 10px; }
+.kanban-col-title { font-size: 12px; font-weight: 600; color: var(--gray-500); padding: 4px 8px 8px; }
+.kanban-card {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+  padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s;
+}
+.kanban-card:hover { border-color: var(--brand-accent); box-shadow: var(--shadow-sm); }
+.kanban-card-name { font-size: 12px; font-weight: 500; color: var(--gray-700); }
+.kanban-card-customer { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+.kanban-card-amount { font-size: 12px; color: var(--brand-accent); margin-top: 4px; font-weight: 600; }
+.kanban-card-deadline { font-size: 10px; color: var(--warning); margin-top: 2px; }
+
+/* ===== QA ===== */
+.qa-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; height: calc(100vh - var(--header-height) - 100px); }
+.qa-main { display: flex; flex-direction: column; }
+.qa-chat { flex: 1; overflow-y: auto; padding: 0 0 16px; display: flex; flex-direction: column; gap: 16px; }
+.qa-message { display: flex; gap: 12px; max-width: 85%; }
+.qa-message.user { align-self: flex-end; flex-direction: row-reverse; }
+.qa-avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.qa-avatar.ai { background: var(--brand-accent-soft); color: var(--brand-accent); }
+.qa-avatar.user { background: var(--brand-primary-light); color: #fff; }
+.qa-bubble {
+  padding: 12px 16px; border-radius: var(--radius-lg); font-size: 13px; line-height: 1.65;
+}
+.qa-message.ai .qa-bubble { background: #fff; border: 1px solid var(--gray-200); border-top-left-radius: 4px; }
+.qa-message.user .qa-bubble { background: var(--brand-accent); color: #fff; border-top-right-radius: 4px; }
+.qa-sources { font-size: 11px; color: var(--gray-400); margin-top: 6px; }
+.qa-sources span { color: var(--brand-accent); cursor: pointer; }
+.qa-low-confidence { background: #fffbeb !important; border-color: var(--warning) !important; }
+.qa-low-confidence::after { content: ' ⚠ 内容需人工核实'; font-size: 10px; color: var(--warning); }
+.qa-typing { padding: 12px 16px; color: var(--gray-400); font-size: 12px; font-style: italic; }
+.qa-input-bar { display: flex; gap: 10px; padding: 12px 0; border-top: 1px solid var(--gray-200); }
+.qa-input-bar textarea {
+  flex: 1; height: 48px; border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  padding: 12px 16px; font-size: 13px; font-family: inherit; resize: none; outline: none;
+}
+.qa-input-bar textarea:focus { border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+.qa-sidebar { display: flex; flex-direction: column; gap: 16px; }
+.qa-suggest-card {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 16px;
+}
+.qa-suggest-title { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 10px; }
+.qa-suggest-item {
+  font-size: 12.5px; color: var(--brand-accent); padding: 8px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+}
+.qa-suggest-item:hover { background: var(--brand-accent-soft); }
+
+/* ===== Quotation ===== */
+.quote-layout { display: grid; grid-template-columns: 1fr 400px; gap: 20px; }
+.quote-form-col { display: flex; flex-direction: column; gap: 20px; }
+
+.form-section { }
+.form-section-title {
+  font-size: 13px; font-weight: 600; color: var(--gray-800); margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--gray-100);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-row.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.col-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--gray-600); }
+.form-label .required { color: var(--danger); }
+.form-input, .form-select {
+  height: 36px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+  padding: 0 12px; font-size: 13px; font-family: inherit; outline: none; background: #fff; transition: all 0.15s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+.form-select { padding-right: 30px; cursor: pointer; }
+.form-input.readonly { background: var(--gray-50); color: var(--gray-500); }
+
+/* ===== Quote Preview ===== */
+.quote-preview {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg);
+  padding: 28px; box-shadow: var(--shadow-md); position: sticky; top: 24px;
+}
+.quote-preview-logo { font-size: 18px; font-weight: 700; color: var(--brand-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.quote-preview-title { font-size: 16px; font-weight: 700; color: var(--gray-800); text-align: center; margin-bottom: 8px; }
+.quote-preview-subtitle { font-size: 11px; color: var(--gray-400); text-align: center; margin-bottom: 20px; }
+.quote-preview-info { font-size: 12px; color: var(--gray-500); margin-bottom: 16px; line-height: 1.7; }
+.quote-preview-table { width: 100%; font-size: 12px; border-collapse: collapse; margin-bottom: 12px; }
+.quote-preview-table th { background: var(--gray-50); padding: 8px 10px; text-align: left; font-weight: 500; color: var(--gray-600); border-bottom: 2px solid var(--gray-200); font-size: 11px; }
+.quote-preview-table td { padding: 8px 10px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+.quote-preview-table .num { text-align: right; }
+.quote-preview-summary { margin-top: 12px; font-size: 12px; }
+.quote-preview-summary .row { display: flex; justify-content: space-between; padding: 4px 0; }
+.quote-preview-summary .total { font-weight: 700; font-size: 16px; color: var(--brand-primary); border-top: 2px solid var(--gray-300); padding-top: 8px; margin-top: 4px; }
+.quote-preview-note { font-size: 11px; color: var(--gray-400); border-top: 1px solid var(--gray-200); padding-top: 12px; margin-top: 12px; line-height: 1.6; }
+.quote-watermark {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-25deg);
+  font-size: 60px; color: rgba(0,0,0,0.03); pointer-events: none; white-space: nowrap; font-weight: 700;
+}
+
+/* ===== Approval Stepper ===== */
+.approval-stepper { display: flex; align-items: center; gap: 0; margin: 16px 0; }
+.approval-step {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--gray-400);
+}
+.approval-step.active { color: var(--brand-accent); font-weight: 500; }
+.approval-step.done { color: var(--success); }
+.approval-step .circle {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+  border: 2px solid var(--gray-300); flex-shrink: 0;
+}
+.approval-step.active .circle { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.approval-step.done .circle { border-color: var(--success); background: var(--success); color: #fff; }
+.approval-line { flex: 1; height: 2px; background: var(--gray-200); margin: 0 8px; min-width: 30px; }
+.approval-line.done { background: var(--success); }
+
+/* ===== Bid Page ===== */
+.bid-layout { display: grid; grid-template-columns: 1fr 420px; gap: 20px; }
+.bid-outline { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; }
+.bid-outline-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+.bid-outline-item {
+  padding: 12px 20px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center;
+  gap: 10px; font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.bid-outline-item:hover { background: var(--gray-50); }
+.bid-outline-item.active { background: var(--brand-accent-soft); border-left: 3px solid var(--brand-accent); }
+.bid-outline-num {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--gray-200);
+  display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0;
+}
+.bid-outline-item.done .bid-outline-num { background: var(--success); color: #fff; }
+.bid-outline-tag { font-size: 10px; padding: 1px 8px; border-radius: 10px; }
+.bid-outline-tag.draft { background: #fffbeb; color: var(--warning); }
+.bid-outline-tag.done { background: #ecfdf5; color: var(--success); }
+.bid-outline-tag.review { background: var(--brand-accent-soft); color: var(--brand-accent); }
+.bid-editor-panel {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.bid-editor {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg);
+  display: flex; flex-direction: column;
+}
+.bid-editor-toolbar {
+  padding: 10px 16px; border-bottom: 1px solid var(--gray-100); display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.bid-editor-toolbar .btn { padding: 5px 10px; font-size: 12px; }
+.bid-editor-content {
+  flex: 1; padding: 20px; font-size: 13px; line-height: 1.8; color: var(--gray-700);
+  outline: none; overflow-y: auto; min-height: 320px; max-height: 400px;
+}
+.bid-editor-content:empty::before { content: '点击此处开始编辑标书内容...'; color: var(--gray-400); }
+.bid-templates { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 16px; }
+.bid-template-card {
+  padding: 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  margin-bottom: 8px; cursor: pointer; transition: all 0.15s;
+}
+.bid-template-card:hover { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.bid-template-card .name { font-size: 13px; font-weight: 500; }
+.bid-template-card .desc { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+/* ===== RFP Upload ===== */
+.rfp-upload-zone {
+  border: 2px dashed var(--gray-300); border-radius: var(--radius-lg);
+  padding: 20px; text-align: center; cursor: pointer; margin-bottom: 12px; transition: all 0.2s;
+}
+.rfp-upload-zone:hover { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.rfp-upload-zone .icon { font-size: 28px; color: var(--gray-400); }
+.rfp-upload-zone .text { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+.rfp-result { background: var(--gray-50); border-radius: var(--radius-md); padding: 12px; font-size: 12px; margin-top: 8px; display: none; }
+.rfp-result .item { display: flex; justify-content: space-between; padding: 4px 0; }
+.rfp-result .label { color: var(--gray-400); }
+.rfp-result .value { color: var(--gray-700); font-weight: 500; }
+
+/* ===== Knowledge Base ===== */
+.kb-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; height: calc(100vh - var(--header-height) - 100px); }
+.kb-sidebar { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); display: flex; flex-direction: column; overflow: hidden; }
+.kb-sidebar-header { padding: 16px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+.kb-sidebar-title { font-weight: 600; font-size: 14px; }
+.kb-category-list { flex: 1; overflow-y: auto; padding: 8px; }
+.kb-category {
+  display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+  border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.kb-category:hover { background: var(--gray-50); }
+.kb-category.active { background: var(--brand-accent-soft); color: var(--brand-accent); font-weight: 500; }
+.kb-category-count { margin-left: auto; font-size: 11px; color: var(--gray-400); background: var(--gray-100); padding: 1px 8px; border-radius: 10px; }
+.kb-category.active .kb-category-count { background: var(--brand-accent); color: #fff; }
+.kb-main { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); display: flex; flex-direction: column; overflow: hidden; }
+.kb-toolbar { padding: 14px 20px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: 12px; }
+.kb-toolbar .search { flex: 1; height: 34px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0 12px; font-size: 13px; outline: none; }
+.kb-toolbar .search:focus { border-color: var(--brand-accent); }
+.kb-table { width: 100%; border-collapse: collapse; }
+.kb-table th { padding: 10px 20px; text-align: left; font-size: 11px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+.kb-table td { padding: 12px 20px; font-size: 13px; border-bottom: 1px solid var(--gray-100); }
+.kb-table tr:hover td { background: var(--gray-50); }
+.kb-file-name { font-weight: 500; color: var(--gray-800); }
+.kb-file-tags { display: flex; gap: 4px; }
+.kb-file-tag { font-size: 10px; background: var(--gray-100); padding: 2px 8px; border-radius: 10px; color: var(--gray-500); }
+.kb-file-expired { font-size: 10px; background: #fef2f2; color: var(--danger); padding: 2px 8px; border-radius: 10px; }
+.kb-upload-zone { margin: 20px; padding: 36px; border: 2px dashed var(--gray-300); border-radius: var(--radius-lg); text-align: center; cursor: pointer; transition: all 0.2s; }
+.kb-upload-zone:hover { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.kb-upload-icon { font-size: 36px; color: var(--gray-400); margin-bottom: 10px; }
+.kb-upload-text { font-size: 13px; color: var(--gray-500); }
+.kb-upload-hint { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  background: var(--gray-800); color: #fff; padding: 12px 20px;
+  border-radius: var(--radius-md); font-size: 13px; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 8px;
+  animation: slideIn 0.3s ease;
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--warning); color: var(--gray-800); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ===== Modal ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9998; align-items: center; justify-content: center; }
+.modal-overlay.active { display: flex; }
+.modal { background: #fff; border-radius: var(--radius-lg); padding: 24px; width: 520px; max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+/* Price Breakdown */
+.price-breakdown { background: var(--gray-50); border-radius: var(--radius-md); padding: 14px; margin-top: 12px; font-size: 12px; }
+.price-breakdown .row { display: flex; justify-content: space-between; padding: 3px 0; }
+.price-breakdown .total { font-weight: 700; font-size: 14px; border-top: 1px solid var(--gray-300); padding-top: 6px; margin-top: 4px; color: var(--brand-primary); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>PreSalesX</h1>
+      <p>浙江网新恒天软件有限公司 · 售前智能工作台</p>
+    </div>
+    <div class="login-error" id="loginError"><span>&#9888;</span> <span id="loginErrorMsg"></span></div>
+    <div class="login-field">
+      <label>企业账号</label>
+      <input type="text" id="loginUser" placeholder="请输入工号或邮箱" value="zhangmingyuan">
+    </div>
+    <div class="login-field">
+      <label>密码</label>
+      <input type="password" id="loginPass" placeholder="请输入密码" value="password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;height:42px;justify-content:center;" onclick="doLogin()">登 录</button>
+    <div class="login-sso">
+      <button onclick="showToast('SSO 登录暂未接入，请使用账号密码登录');" style="margin-top:12px;">
+        <span>&#128274;</span> 钉钉 / 企业微信 SSO 登录
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP (hidden until login) ===== -->
+<div class="app" id="mainApp" style="display:none;">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">PX</div>
+      <div>
+        <div class="sidebar-brand-text">PreSalesX</div>
+        <div class="sidebar-brand-sub">售前智能工作台</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')"><span>&#9679;</span> 工作台首页</a>
+      <a class="nav-item" data-page="qa" onclick="switchPage('qa')"><span>&#9998;</span> 智能问答<span class="badge">AI</span></a>
+      <a class="nav-item" data-page="quotation" onclick="switchPage('quotation')"><span>&#9733;</span> 报价单制作<span class="badge" id="quotationBadge" style="display:none;">审</span></a>
+      <a class="nav-item" data-page="bid" onclick="switchPage('bid')"><span>&#9776;</span> 标书制作</a>
+      <div class="nav-divider"></div>
+      <a class="nav-item" data-page="knowledge" onclick="switchPage('knowledge')"><span>&#9731;</span> 知识库管理</a>
+    </nav>
+    <div class="sidebar-footer" style="cursor:pointer;" onclick="switchPage('dashboard')">
+      <div class="sidebar-avatar">张</div>
+      <div class="sidebar-user-info">
+        <div id="sidebarUserName">张明远</div>
+        <div class="sidebar-user-role">售前解决方案经理</div>
+      </div>
+      <span style="margin-left:auto;font-size:10px;opacity:0.4;cursor:pointer;" onclick="doLogout()">退出</span>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main" id="mainContent">
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: Dashboard -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="header">
+    <span class="header-title">工作台首页</span>
+    <span class="header-breadcrumb">/ 工作台</span>
+    <div class="header-actions">
+      <div class="header-notify" onclick="toggleNotify()">
+        <span>&#128276;</span><div class="dot" id="notifyDot"></div>
+        <div class="notify-dropdown" id="notifyDropdown">
+          <div class="notify-dropdown-header">
+            <span>消息通知</span>
+            <button class="btn btn-ghost btn-sm" onclick="markAllRead();event.stopPropagation();">全部已读</button>
+          </div>
+          <div class="notify-list">
+            <div class="notify-item unread" onclick="event.stopPropagation();showToast('跳转至报价审核');">
+              <div class="notify-item-title">报价单 QTN-2026-0425-001 待审核</div>
+              <div class="notify-item-meta">5 分钟前 · 张明远提交了浙江能源集团售电平台报价</div>
+            </div>
+            <div class="notify-item unread" onclick="event.stopPropagation();showToast('跳转至标书编辑');">
+              <div class="notify-item-title">投标截止日提醒</div>
+              <div class="notify-item-meta">1 小时前 · 浙江电力公司项目 3 天后截标</div>
+            </div>
+            <div class="notify-item" onclick="event.stopPropagation();">
+              <div class="notify-item-title">文档解析完成</div>
+              <div class="notify-item-meta">3 小时前 · 电力零售交易白皮书 v3.2 已入库</div>
+            </div>
+            <div class="notify-item" onclick="event.stopPropagation();">
+              <div class="notify-item-title">报价单已审核通过</div>
+              <div class="notify-item-meta">昨天 · 上海银行 FICC 报价单已审核</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="work-content">
+    <!-- Loading Skeleton Demo (hidden by default) -->
+    <div id="dashboardSkeleton" style="display:none;">
+      <div class="stat-grid">
+        <div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div>
+      </div>
+      <div class="skeleton skeleton-title" style="margin-top:20px;"></div>
+      <div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>
+    </div>
+
+    <!-- Error State Demo (hidden by default) -->
+    <div id="dashboardError" style="display:none;">
+      <div class="error-state">
+        <div class="error-state-icon">&#9888;</div>
+        <div class="error-state-title">数据加载失败</div>
+        <div class="error-state-desc">无法连接到服务器，请检查网络连接后重试</div>
+        <button class="btn btn-primary" onclick="this.parentElement.parentElement.style.display='none';document.getElementById('dashboardNormal').style.display='block';">重新加载</button>
+      </div>
+    </div>
+
+    <!-- Normal Content -->
+    <div id="dashboardNormal">
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card" onclick="switchPage('qa')">
+          <div class="stat-icon blue"><span>&#9998;</span></div>
+          <div><div class="stat-value">127</div><div class="stat-label">本月问答会话</div><div class="stat-change up">↑ 12%</div></div>
+        </div>
+        <div class="stat-card" onclick="switchPage('quotation')">
+          <div class="stat-icon green"><span>&#9733;</span></div>
+          <div><div class="stat-value">34</div><div class="stat-label">报价单数量</div><div class="stat-change up">↑ 8%</div></div>
+        </div>
+        <div class="stat-card" onclick="switchPage('bid')">
+          <div class="stat-icon orange"><span>&#9776;</span></div>
+          <div><div class="stat-value">18</div><div class="stat-label">标书制作中</div><div class="stat-change down">3 待提交</div></div>
+        </div>
+        <div class="stat-card" onclick="switchPage('knowledge')">
+          <div class="stat-icon purple"><span>&#9731;</span></div>
+          <div><div class="stat-value">2,156</div><div class="stat-label">知识库文档</div><div class="stat-change up">↑ +56 本周</div></div>
+        </div>
+      </div>
+
+      <!-- Project Kanban -->
+      <div class="panel full" style="margin-bottom:20px;">
+        <div class="panel-header"><span class="panel-title">我的项目跟进</span><button class="btn btn-outline btn-sm">+ 新建项目</button></div>
+        <div class="panel-body" style="padding:12px 16px;">
+          <div class="kanban">
+            <div class="kanban-col">
+              <div class="kanban-col-title">跟进中 (3)</div>
+              <div class="kanban-card"><div class="kanban-card-name">某省电力智慧营销平台</div><div class="kanban-card-customer">浙江某能源集团</div><div class="kanban-card-amount">¥120-150万</div></div>
+              <div class="kanban-card"><div class="kanban-card-name">FICC 固收交易系统</div><div class="kanban-card-customer">某股份制银行</div><div class="kanban-card-amount">¥80-100万</div></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-title">已报价 (2)</div>
+              <div class="kanban-card"><div class="kanban-card-name">电力结算平台升级</div><div class="kanban-card-customer">某省电力交易中心</div><div class="kanban-card-deadline">报价有效期至 5/25</div></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-title">投标中 (4)</div>
+              <div class="kanban-card"><div class="kanban-card-name">售电营销平台建设</div><div class="kanban-card-customer">浙江某能源集团</div><div class="kanban-card-deadline">截标: 4/28</div></div>
+              <div class="kanban-card"><div class="kanban-card-name">数字电厂诊断系统</div><div class="kanban-card-customer">某水电开发公司</div><div class="kanban-card-deadline">截标: 5/10</div></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-title">已中标 (5)</div>
+              <div class="kanban-card"><div class="kanban-card-name">AI交易机器人</div><div class="kanban-card-customer">某城商行</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panels -->
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">最近操作记录</span><button class="btn btn-ghost btn-sm">查看全部</button></div>
+          <div class="panel-body activity-list">
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div class="activity-content"><div class="activity-title">生成电力交易平台报价单 — 浙江能源集团项目</div><div class="activity-meta">报价总额 ¥1,280,000 · 3 个模块</div></div>
+              <span class="activity-time">10 分钟前</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div class="activity-content"><div class="activity-title">智能问答：电力现货市场交易流程与技术架构</div><div class="activity-meta">引用 3 份知识库文档 · 满意度 5/5</div></div>
+              <span class="activity-time">45 分钟前</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot orange"></div>
+              <div class="activity-content"><div class="activity-title">创建标书：某省电力公司智慧营销平台项目</div><div class="activity-meta">进度 60% · 技术部分已完成</div></div>
+              <span class="activity-time">2 小时前</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot purple"></div>
+              <div class="activity-content"><div class="activity-title">上传知识库文档：电力零售交易解决方案白皮书 v3.2</div><div class="activity-meta">PDF · 42 页 · 已解析并入库</div></div>
+              <span class="activity-time">3 小时前</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">待办事项</span><button class="btn btn-ghost btn-sm" onclick="addTodoQuick()">+</button></div>
+          <div class="panel-body todo-list">
+            <div class="todo-item"><div class="todo-checkbox done" onclick="this.classList.toggle('done')">&#10003;</div><div class="todo-text">审核上海银行 FICC 报价单</div></div>
+            <div class="todo-item"><div class="todo-checkbox" onclick="this.classList.toggle('done')"></div><div class="todo-text">完成浙江能源标书技术方案</div></div>
+            <div class="todo-item"><div class="todo-checkbox" onclick="this.classList.toggle('done')"></div><div class="todo-text urgent">周四前提交电力交易平台投标书</div></div>
+            <div class="todo-item"><div class="todo-checkbox" onclick="this.classList.toggle('done')"></div><div class="todo-text">更新售前案例库 — Q2 新项目</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: 智能问答 -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-qa">
+  <div class="header">
+    <span class="header-title">智能问答</span>
+    <span class="header-breadcrumb">/ 智能问答</span>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm" onclick="clearQAChat()">清空对话</button>
+      <button class="btn btn-ghost btn-sm">历史对话</button>
+    </div>
+  </div>
+  <div class="work-content">
+    <div class="qa-layout">
+      <div class="qa-main panel">
+        <div class="qa-chat" id="qaChat">
+          <div class="qa-message ai" data-role="greeting">
+            <div class="qa-avatar ai">AI</div>
+            <div><div class="qa-bubble">您好！我是 PreSalesX 智能售前助手。我已加载网新恒天知识库（含电力交易、FICC金融市场、数字企业、智慧能源等业务线的售前材料）。请提出您的售前问题，我将基于知识库为您提供专业的解决方案回答。</div></div>
+          </div>
+          <!-- Empty state shown when chat cleared -->
+        </div>
+        <div id="qaEmpty" class="empty-state" style="display:none;padding:40px;">
+          <div class="empty-state-icon">&#9998;</div>
+          <div class="empty-state-title">开始新的对话</div>
+          <div class="empty-state-desc">在下方输入您的售前问题，AI 将基于知识库为您解答</div>
+        </div>
+        <div id="qaTyping" class="qa-typing" style="display:none;padding:0 14px;">AI 正在思考...</div>
+        <div class="qa-input-bar">
+          <textarea id="qaInput" placeholder="输入售前问题，基于知识库智能回答..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQA();}"></textarea>
+          <button class="btn btn-primary" onclick="sendQA()">发送</button>
+        </div>
+      </div>
+      <div class="qa-sidebar">
+        <div class="qa-suggest-card">
+          <div class="qa-suggest-title">推荐问题</div>
+          <div class="qa-suggest-item" onclick="fillQAInput('电力交易平台的核心模块有哪些？典型部署架构是什么？');sendQA();">电力交易平台核心模块与部署架构？</div>
+          <div class="qa-suggest-item" onclick="fillQAInput('FICC固收交易系统的竞争优势和差异化特点？');sendQA();">FICC固收交易系统的差异化特点？</div>
+          <div class="qa-suggest-item" onclick="fillQAInput('网新恒天在智慧能源领域的成功案例有哪些？');sendQA();">智慧能源领域的成功案例？</div>
+        </div>
+        <div class="qa-suggest-card">
+          <div class="qa-suggest-title">知识库状态</div>
+          <div style="font-size:12px;color:var(--gray-500);line-height:1.6;">
+            <div>文档总数：<strong>2,156</strong></div>
+            <div>已索引：<strong>100%</strong></div>
+            <div>最近更新：<strong>3 小时前</strong></div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%;" onclick="switchPage('knowledge')">管理知识库</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: 报价单制作 -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-quotation">
+  <div class="header">
+    <span class="header-title">报价单制作</span>
+    <span class="header-breadcrumb">/ 报价单</span>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm">保存草稿</button>
+      <button class="btn btn-outline btn-sm" onclick="submitForApproval()">提交审核</button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('报价单已生成并导出为 PDF','success')">生成报价单</button>
+    </div>
+  </div>
+  <div class="work-content">
+    <div class="quote-layout">
+      <div class="quote-form-col">
+        <!-- Basic Info -->
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">基本信息</span></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">报价单编号</label><input class="form-input readonly" value="QTN-2026-0425-001" readonly></div>
+              <div class="form-group"><label class="form-label">报价日期</label><input class="form-input" value="2026-04-25"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label"><span class="required">*</span> 客户名称</label>
+                <select class="form-select">
+                  <option>浙江某能源集团</option><option>某股份制银行</option><option>某省电力交易中心</option><option>某水电开发公司</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label"><span class="required">*</span> 关联项目</label>
+                <select class="form-select">
+                  <option>智慧售电营销平台建设项目</option><option>FICC 固收交易系统采购</option><option>电力结算平台升级</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row col-3">
+              <div class="form-group"><label class="form-label">业务线</label><select class="form-select"><option>智慧能源 — 电力交易</option><option>智慧金融 — FICC</option><option>数字企业 — 人才服务</option></select></div>
+              <div class="form-group"><label class="form-label">有效期至</label><input class="form-input" value="2026-05-25"></div>
+              <div class="form-group"><label class="form-label">税率</label><select class="form-select" id="taxRate" onchange="updatePreview()"><option value="6">6% (技术服务)</option><option value="9">9%</option><option value="13" selected>13% (软件产品)</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Commercial Terms -->
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">商务条款</span></div>
+          <div class="panel-body">
+            <div class="form-row col-4">
+              <div class="form-group"><label class="form-label">付款方式</label>
+                <select class="form-select"><option>3-3-3-1 (签约30%|上线30%|验收30%|质保10%)</option><option>5-5 (签约50%|验收50%)</option><option>一次性付清</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">交付周期</label><div style="display:flex;align-items:center;gap:4px;"><input class="form-input" value="180" style="width:70px;"><span style="font-size:12px;color:var(--gray-400);">天</span></div></div>
+              <div class="form-group"><label class="form-label">质保期</label><div style="display:flex;align-items:center;gap:4px;"><input class="form-input" value="12" style="width:70px;"><span style="font-size:12px;color:var(--gray-400);">月</span></div></div>
+              <div class="form-group"><label class="form-label">折扣</label><div style="display:flex;align-items:center;gap:4px;"><input class="form-input" value="0" style="width:70px;" id="discountInput"><span style="font-size:12px;color:var(--gray-400);">%</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Approval Status -->
+        <div class="panel" id="approvalPanel" style="display:none;">
+          <div class="panel-header"><span class="panel-title">审核状态</span></div>
+          <div class="panel-body">
+            <div class="approval-stepper" id="approvalStepper">
+              <div class="approval-step active" id="stepDraft"><div class="circle">1</div>草稿</div>
+              <div class="approval-line" id="line1"></div>
+              <div class="approval-step" id="stepReview"><div class="circle">2</div>待审核</div>
+              <div class="approval-line" id="line2"></div>
+              <div class="approval-step" id="stepDone"><div class="circle">3</div>已审核</div>
+            </div>
+            <div id="approvalComment" style="margin-top:12px;font-size:12px;color:var(--gray-400);"></div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;" id="approvalActions">
+              <button class="btn btn-primary btn-sm" onclick="approveQuote()">通过</button>
+              <button class="btn btn-danger btn-sm" onclick="rejectQuote()">驳回</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">报价项目明细</span><button class="btn btn-outline btn-sm" onclick="addQuoteRow()">+ 添加项目</button></div>
+          <div class="panel-body nopad">
+            <table style="width:100%;font-size:13px;border-collapse:collapse;" id="quoteTable">
+              <thead><tr style="border-bottom:2px solid var(--gray-200);"><th style="padding:10px 16px;text-align:left;color:var(--gray-500);font-weight:500;">产品/服务</th><th style="padding:10px 16px;text-align:left;color:var(--gray-500);font-weight:500;">规格说明</th><th style="padding:10px 10px;text-align:right;color:var(--gray-500);font-weight:500;">数量</th><th style="padding:10px 10px;text-align:right;color:var(--gray-500);font-weight:500;">单价</th><th style="padding:10px 10px;text-align:right;color:var(--gray-500);font-weight:500;">小计</th></tr></thead>
+              <tbody id="quoteItems">
+                <tr><td style="padding:10px 16px;">电力交易平台核心引擎</td><td style="padding:10px 16px;">含双边协商、集中竞价、挂牌交易模块</td><td style="padding:10px 10px;text-align:right;">1</td><td style="padding:10px 10px;text-align:right;">580,000</td><td style="padding:10px 10px;text-align:right;font-weight:500;">580,000</td></tr>
+                <tr style="background:var(--gray-50);"><td style="padding:10px 16px;">售电营销管理平台</td><td style="padding:10px 16px;">含客户管理、合同管理、电费核算</td><td style="padding:10px 10px;text-align:right;">1</td><td style="padding:10px 10px;text-align:right;">420,000</td><td style="padding:10px 10px;text-align:right;font-weight:500;">420,000</td></tr>
+                <tr><td style="padding:10px 16px;">数据中台集成实施</td><td style="padding:10px 16px;">AlphaDP部署 + 数据接入定制开发</td><td style="padding:10px 10px;text-align:right;">1</td><td style="padding:10px 10px;text-align:right;">280,000</td><td style="padding:10px 10px;text-align:right;font-weight:500;">280,000</td></tr>
+              </tbody>
+              <tfoot><tr style="border-top:2px solid var(--gray-300);"><td colspan="4" style="padding:12px 16px;text-align:right;font-weight:600;">含税合计</td><td style="padding:12px 16px;text-align:right;font-weight:700;font-size:16px;color:var(--brand-primary);" id="grandTotal">¥1,280,000</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="quote-preview" style="position:relative;">
+        <div class="quote-watermark">PreSalesX</div>
+        <div class="quote-preview-logo"><span style="font-size:20px;">&#9679;</span> 浙江网新恒天软件有限公司</div>
+        <div class="quote-preview-title">售前报价单</div>
+        <div class="quote-preview-subtitle">编号：QTN-2026-0425-001</div>
+        <div class="quote-preview-info">
+          <div>客户：浙江某能源集团</div>
+          <div>项目：智慧售电营销平台建设</div>
+          <div>日期：2026-04-25 &nbsp;|&nbsp; 有效期至：2026-05-25</div>
+        </div>
+        <table class="quote-preview-table">
+          <thead><tr><th>产品/服务</th><th class="num">数量</th><th class="num">单价(元)</th><th class="num">小计(元)</th></tr></thead>
+          <tbody id="previewItems">
+            <tr><td>电力交易核心引擎</td><td class="num">1</td><td class="num">580,000</td><td class="num">580,000</td></tr>
+            <tr><td>售电营销管理平台</td><td class="num">1</td><td class="num">420,000</td><td class="num">420,000</td></tr>
+            <tr><td>数据中台集成实施</td><td class="num">1</td><td class="num">280,000</td><td class="num">280,000</td></tr>
+          </tbody>
+        </table>
+        <div class="quote-preview-summary">
+          <div class="row"><span>不含税合计</span><span>¥1,132,743</span></div>
+          <div class="row"><span>税额 (13%)</span><span>¥147,257</span></div>
+          <div class="row total"><span>含税总计</span><span>¥1,280,000</span></div>
+        </div>
+        <div class="quote-preview-note">
+          * 此报价为预估价格，最终以合同为准<br>
+          * 报价有效期至 2026-05-25<br>
+          * 不含硬件设备及其他第三方软件费用
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: 标书制作 -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-bid">
+  <div class="header">
+    <span class="header-title">标书制作</span>
+    <span class="header-breadcrumb">/ 标书制作</span>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm">保存草稿</button>
+      <button class="btn btn-outline btn-sm">预览</button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('标书已导出为 Word/PDF','success')">导出标书</button>
+    </div>
+  </div>
+  <div class="work-content">
+    <div class="bid-layout">
+      <div class="bid-outline">
+        <div class="bid-outline-header"><span>标书大纲</span><span style="font-size:11px;color:var(--gray-400);">某省电力公司智慧营销平台</span></div>
+        <div class="bid-outline-item done" onclick="switchBidSection(this)"><div class="bid-outline-num">&#10003;</div><span>封面与目录</span><span class="bid-outline-tag done">已完成</span></div>
+        <div class="bid-outline-item done" onclick="switchBidSection(this)"><div class="bid-outline-num">&#10003;</div><span>公司资质与业绩</span><span class="bid-outline-tag done">已完成</span></div>
+        <div class="bid-outline-item active" onclick="switchBidSection(this)"><div class="bid-outline-num">3</div><span>技术方案</span><span class="bid-outline-tag draft">编写中</span></div>
+        <div class="bid-outline-item" onclick="switchBidSection(this)"><div class="bid-outline-num">4</div><span>项目实施计划</span><span class="bid-outline-tag draft">待编写</span></div>
+        <div class="bid-outline-item" onclick="switchBidSection(this)"><div class="bid-outline-num">5</div><span>售后服务承诺</span><span class="bid-outline-tag draft">待编写</span></div>
+        <div class="bid-outline-item" onclick="switchBidSection(this)"><div class="bid-outline-num">6</div><span>报价一览表</span><span class="bid-outline-tag done">已完成</span></div>
+        <div class="bid-outline-item" onclick="switchBidSection(this)" style="border-top:1px solid var(--gray-100);margin-top:8px;padding-top:16px;"><span style="color:var(--brand-accent);font-weight:500;">评来自评</span><span class="bid-outline-tag review">AI 评估</span></div>
+      </div>
+      <div class="bid-editor-panel">
+        <!-- RFP Upload -->
+        <div class="panel" id="rfpPanel">
+          <div class="panel-header"><span class="panel-title">招标文件解析</span></div>
+          <div class="panel-body" style="padding:14px;">
+            <div class="rfp-upload-zone" id="rfpUploadZone" onclick="parseRFP()">
+              <div class="icon">&#8682;</div>
+              <div class="text">上传招标文件（PDF/Word）自动提取关键信息</div>
+            </div>
+            <div class="rfp-result" id="rfpResult">
+              <div class="item"><span class="label">招标方</span><span class="value">某省电力公司</span></div>
+              <div class="item"><span class="label">投标截止</span><span class="value" style="color:var(--danger);">2026-04-28</span></div>
+              <div class="item"><span class="label">资质要求</span><span class="value">CMMI3+ / ISO9001 / 3个同类项目</span></div>
+              <div class="item"><span class="label">技术分占比</span><span class="value">60%</span></div>
+              <div class="item"><span class="label">商务分占比</span><span class="value">40%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor -->
+        <div class="bid-editor">
+          <div class="bid-editor-toolbar">
+            <select class="form-select" style="width:140px;"><option>正文</option><option>标题1</option><option>标题2</option><option>标题3</option></select>
+            <button class="btn btn-ghost btn-sm"><strong>B</strong></button>
+            <button class="btn btn-ghost btn-sm"><em>I</em></button>
+            <button class="btn btn-ghost btn-sm"><u>U</u></button>
+            <span style="width:1px;background:var(--gray-200);margin:0 4px;align-self:stretch;"></span>
+            <button class="btn btn-ghost btn-sm">表格</button>
+            <button class="btn btn-ghost btn-sm">图片</button>
+            <span style="margin-left:auto;"></span>
+            <button class="btn btn-outline btn-sm" onclick="generateBidContent()">AI 填充</button>
+          </div>
+          <div class="bid-editor-content" id="bidEditor" contenteditable="true">
+            <h3>第 3 章 技术方案</h3>
+            <p>&nbsp;</p>
+            <h4>3.1 项目理解</h4>
+            <p>本项目旨在为某省电力公司建设智慧售电营销平台。基于网新恒天在电力交易领域十余年的积累，我们深刻理解电力零售市场化改革的核心痛点。</p>
+            <p>&nbsp;</p>
+            <h4>3.2 总体技术架构</h4>
+            <p>采用"前-中-后"三端分离架构，前端面向售电公司与用电客户，中台基于恒天 AlphaDP 实现数据融合与智能决策，后端对接交易中心及电网公司结算系统。</p>
+          </div>
+        </div>
+
+        <!-- Templates -->
+        <div class="bid-templates">
+          <div style="font-size:12px;font-weight:600;color:var(--gray-500);margin-bottom:10px;">智能模板推荐</div>
+          <div class="bid-template-card" onclick="generateBidContent()"><div class="name">电力交易平台投标书模板</div><div class="desc">适用于省级电力交易平台建设招标</div></div>
+          <div class="bid-template-card"><div class="name">FICC 固收交易系统投标模板</div><div class="desc">适用于银行间债券/外汇市场系统招标</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: 知识库管理 -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-knowledge">
+  <div class="header">
+    <span class="header-title">知识库管理</span>
+    <span class="header-breadcrumb">/ 知识库</span>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm">批量操作</button>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('uploadModal').classList.add('active')">+ 上传文档</button>
+    </div>
+  </div>
+  <div class="work-content" style="padding:20px;">
+    <div class="kb-layout">
+      <div class="kb-sidebar">
+        <div class="kb-sidebar-header"><span class="kb-sidebar-title">文档分类</span></div>
+        <div class="kb-category-list">
+          <div class="kb-category active" onclick="selectKBCategory(this)"><span>&#9731;</span> 全部文档 <span class="kb-category-count">2,156</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9730;</span> 产品白皮书 <span class="kb-category-count">86</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9776;</span> 技术方案模板 <span class="kb-category-count">142</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9733;</span> 报价单模板 <span class="kb-category-count">38</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#10004;</span> 成功案例集 <span class="kb-category-count">215</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9745;</span> 合同范本 <span class="kb-category-count">27</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9898;</span> 公司资质文件 <span class="kb-category-count">52</span><span class="kb-file-expired" style="margin-left:4px;">3</span></div>
+          <div class="kb-category" onclick="selectKBCategory(this)"><span>&#9851;</span> 培训材料 <span class="kb-category-count">89</span></div>
+        </div>
+      </div>
+      <div class="kb-main">
+        <div class="kb-toolbar">
+          <input class="search" placeholder="搜索文档名称、内容或标签...">
+          <select class="form-select" style="width:120px;"><option>全部格式</option><option>PDF</option><option>Word</option><option>PPT</option><option>Excel</option></select>
+        </div>
+        <div class="kb-upload-zone" onclick="document.getElementById('uploadModal').classList.add('active')">
+          <div class="kb-upload-icon">&#8682;</div>
+          <div class="kb-upload-text">点击或拖拽文件到此处上传</div>
+          <div class="kb-upload-hint">支持 PDF、Word、Excel、PPT、图片 · 单文件最大 50MB · 一次最多 20 个文件</div>
+        </div>
+        <!-- Empty State Demo (hidden by default) -->
+        <div id="kbEmpty" class="empty-state" style="display:none;">
+          <div class="empty-state-icon">&#128194;</div>
+          <div class="empty-state-title">暂无文档</div>
+          <div class="empty-state-desc">上传您的第一份售前文档，构建知识库</div>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('uploadModal').classList.add('active')">上传文档</button>
+        </div>
+        <!-- Error State Demo (hidden by default) -->
+        <div id="kbError" class="error-state" style="display:none;">
+          <div class="error-state-icon">&#9888;</div>
+          <div class="error-state-title">文档列表加载失败</div>
+          <div class="error-state-desc">请检查网络连接或刷新页面重试</div>
+          <button class="btn btn-primary btn-sm" onclick="this.parentElement.style.display='none';document.getElementById('kbTable').style.display='';">重新加载</button>
+        </div>
+        <table class="kb-table" id="kbTable">
+          <thead><tr><th>文档名称</th><th>分类</th><th>标签</th><th>大小</th><th>更新时间</th></tr></thead>
+          <tbody>
+            <tr><td><span class="kb-file-name">&#9632; 电力交易平台产品白皮书 v3.2.pdf</span></td><td>产品白皮书</td><td><div class="kb-file-tags"><span class="kb-file-tag">电力交易</span><span class="kb-file-tag">核心产品</span></div></td><td>4.2 MB</td><td>2026-04-22</td></tr>
+            <tr><td><span class="kb-file-name">&#9632; FICC 固收交易系统技术方案.docx</span></td><td>技术方案模板</td><td><div class="kb-file-tags"><span class="kb-file-tag">FICC</span><span class="kb-file-tag">金融</span></div></td><td>2.8 MB</td><td>2026-04-20</td></tr>
+            <tr><td><span class="kb-file-name">&#9632; 浙江电力现货市场结算方案.pdf</span></td><td>行业研究报告</td><td><div class="kb-file-tags"><span class="kb-file-tag">电力</span><span class="kb-file-tag">结算</span></div></td><td>1.5 MB</td><td>2026-04-18</td></tr>
+            <tr><td><span class="kb-file-name">&#9632; 售电营销平台投标模板 - 通用版.docx</span></td><td>技术方案模板</td><td><div class="kb-file-tags"><span class="kb-file-tag">投标</span><span class="kb-file-tag">模板</span></div></td><td>3.1 MB</td><td>2026-04-15</td></tr>
+            <tr><td><span class="kb-file-name">&#9632; 网新恒天公司介绍及资质文件集.pdf</span></td><td>公司资质文件</td><td><div class="kb-file-tags"><span class="kb-file-tag">资质</span><span class="kb-file-tag">公司</span></div><span class="kb-file-expired" style="margin-left:4px;">6月到期</span></td><td>8.6 MB</td><td>2026-04-10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<!-- ===== Upload Modal ===== -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-title">上传文档到知识库</div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">选择文档（可多选）</label>
+      <input type="file" class="form-input" style="height:auto;padding:8px;" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg">
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">文档分类</label><select class="form-select"><option>产品白皮书</option><option>技术方案模板</option><option>成功案例集</option><option>行业研究报告</option><option>合同范本</option><option>公司资质文件</option><option>培训材料</option></select></div>
+      <div class="form-group"><label class="form-label">标签（逗号分隔）</label><input class="form-input" placeholder="如：电力交易, 售电"></div>
+    </div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:8px;">上传后将自动进行病毒扫描 → 内容解析 → 向量索引，完成后通知您</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="document.getElementById('uploadModal').classList.remove('active')">取消</button>
+      <button class="btn btn-primary" onclick="document.getElementById('uploadModal').classList.remove('active');showToast('文档上传成功，后台异步解析中，完成后将通知您','success')">确认上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Approve/Reject Modal ===== -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <div class="modal-title">驳回报价单</div>
+    <div class="form-group"><label class="form-label">驳回原因</label><textarea class="form-input" style="height:80px;padding:10px;" placeholder="请填写驳回原因，以便提交人修改"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="document.getElementById('rejectModal').classList.remove('active')">取消</button>
+      <button class="btn btn-danger" onclick="document.getElementById('rejectModal').classList.remove('active');doReject()">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div id="toast" class="toast" style="display:none;"></div>
+
+<script>
+/* ═══════════════════════════════
+   Login
+   ═══════════════════════════════ */
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(!u || !p){ showLoginError('请输入账号和密码'); return; }
+  if(p !== 'password'){ showLoginError('密码错误，请重试'); return; }
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('sidebarUserName').textContent = u === 'zhangmingyuan' ? '张明远' : u;
+  showToast('欢迎回来，张明远','success');
+}
+function showLoginError(msg){
+  const el = document.getElementById('loginError');
+  document.getElementById('loginErrorMsg').textContent = msg;
+  el.style.display = 'flex';
+}
+function doLogout(){
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+/* ═══════════════════════════════
+   Navigation
+   ═══════════════════════════════ */
+function switchPage(page){
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if(nav) nav.classList.add('active');
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  if(page==='quotation'){ document.getElementById('quotationBadge').style.display='inline'; updateApprovalStepper('draft'); }
+  if(page==='bid') document.getElementById('rfpPanel').style.display = '';
+}
+
+/* ═══════════════════════════════
+   Toast
+   ═══════════════════════════════ */
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + (type||'');
+  t.style.display = 'flex';
+  setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+/* ═══════════════════════════════
+   Notification
+   ═══════════════════════════════ */
+function toggleNotify(){
+  const dd = document.getElementById('notifyDropdown');
+  dd.classList.toggle('open');
+}
+function markAllRead(){
+  document.querySelectorAll('.notify-item.unread').forEach(el => el.classList.remove('unread'));
+  document.getElementById('notifyDot').style.display = 'none';
+  showToast('全部标记已读');
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.header-notify')){
+    document.getElementById('notifyDropdown').classList.remove('open');
+  }
+});
+
+/* ═══════════════════════════════
+   QA
+   ═══════════════════════════════ */
+function fillQAInput(text){ document.getElementById('qaInput').value = text; }
+function sendQA(){
+  const input = document.getElementById('qaInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const chat = document.getElementById('qaChat');
+  const typing = document.getElementById('qaTyping');
+  document.getElementById('qaEmpty').style.display = 'none';
+
+  chat.innerHTML += `<div class="qa-message user"><div class="qa-avatar user">张</div><div><div class="qa-bubble">${text}</div></div></div>`;
+  input.value = '';
+  typing.style.display = '';
+
+  setTimeout(() => {
+    typing.style.display = 'none';
+    const responses = [
+      '基于知识库分析，为您整理如下建议：<br><br><strong>核心方案：</strong>采用"平台+定制+持续服务"的三层交付模式，基于恒天 AlphaDP 为数据底座。<br><br><strong>关键优势：</strong>恒天已在全国20+省市落地同类项目。建议参考浙江电力、广东电力的成功案例进行方案设计。<br><br><div class="qa-sources">参考来源：<span onclick="showToast(\'跳转至文档\')">售前案例集 Q2 2026</span> · <span onclick="showToast(\'跳转至文档\')">电力交易平台技术规格书</span></div>',
+      '综合知识库中的技术文档和案例信息，推荐方案：<br><br><strong>技术选型：</strong>推荐使用恒天 AlphaDP 作为数据底座，采用 Spring Cloud 微服务架构。<br><br><strong>实施周期：</strong>预计 6-8 个月完成核心功能上线（含需求调研、定制开发、联调测试）。<br><br><div class="qa-sources">参考来源：<span onclick="showToast(\'跳转至文档\')">AlphaDP 产品手册 v2.1</span> · <span onclick="showToast(\'跳转至文档\')">项目实施方法论白皮书</span></div>'
+    ];
+    const isLow = Math.random() < 0.15;
+    const cls = isLow ? ' qa-low-confidence' : '';
+    chat.innerHTML += `<div class="qa-message ai"><div class="qa-avatar ai">AI</div><div><div class="qa-bubble${cls}">${responses[Math.floor(Math.random() * responses.length)]}</div></div></div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 1500);
+}
+
+function clearQAChat(){
+  document.getElementById('qaChat').innerHTML = `<div class="qa-message ai"><div class="qa-avatar ai">AI</div><div><div class="qa-bubble">对话已清空。请问有什么售前问题需要帮助？</div></div></div>`;
+  showToast('对话已清空');
+}
+
+/* ═══════════════════════════════
+   Quotation
+   ═══════════════════════════════ */
+function addQuoteRow(){
+  document.getElementById('quoteItems').innerHTML += `<tr><td style="padding:10px 16px;"><input class="form-input" placeholder="产品/服务名称" style="width:100%;height:30px;font-size:12px;"></td><td style="padding:10px 16px;"><input class="form-input" placeholder="规格说明" style="width:100%;height:30px;font-size:12px;"></td><td style="padding:10px 10px;text-align:right;"><input class="form-input" placeholder="1" style="width:60px;height:30px;font-size:12px;text-align:right;"></td><td style="padding:10px 10px;text-align:right;"><input class="form-input" placeholder="0" style="width:100px;height:30px;font-size:12px;text-align:right;"></td><td style="padding:10px 10px;text-align:right;font-weight:500;">—</td></tr>`;
+}
+
+function updatePreview(){
+  const rate = parseFloat(document.getElementById('taxRate').value) / 100;
+  const subtotal = 1280000 / (1 + 0.13); // approx
+  showToast('预览已更新（基于税率变化）');
+}
+
+function submitForApproval(){
+  document.getElementById('approvalPanel').style.display = '';
+  updateApprovalStepper('review');
+  document.getElementById('approvalComment').textContent = '已提交审核，等待售前总监审批';
+  document.getElementById('approvalActions').style.display = '';
+  document.getElementById('quotationBadge').style.display = 'inline';
+  showToast('报价单已提交审核，审核人已收到通知','success');
+}
+
+function updateApprovalStepper(stage){
+  const draft = document.getElementById('stepDraft');
+  const review = document.getElementById('stepReview');
+  const done = document.getElementById('stepDone');
+  const l1 = document.getElementById('line1');
+  const l2 = document.getElementById('line2');
+  draft.className = 'approval-step done'; draft.querySelector('.circle').textContent = '✓';
+  review.className = 'approval-step'; done.className = 'approval-step'; l1.className = 'approval-line'; l2.className = 'approval-line';
+  if(stage === 'review'){ review.className = 'approval-step active'; l1.className = 'approval-line done'; }
+  if(stage === 'approved'){ review.className = 'approval-step done'; review.querySelector('.circle').textContent = '✓'; done.className = 'approval-step done'; done.querySelector('.circle').textContent = '✓'; l1.className = 'approval-line done'; l2.className = 'approval-line done'; }
+}
+
+function approveQuote(){
+  updateApprovalStepper('approved');
+  document.getElementById('approvalComment').textContent = '已审核通过 — 售前总监 王建国 · 2026-04-25 14:30';
+  document.getElementById('approvalActions').style.display = 'none';
+  document.getElementById('quotationBadge').style.display = 'none';
+  showToast('报价单已审核通过','success');
+}
+
+function rejectQuote(){
+  document.getElementById('rejectModal').classList.add('active');
+}
+function doReject(){
+  updateApprovalStepper('draft');
+  document.getElementById('stepDraft').className = 'approval-step active';
+  document.getElementById('stepDraft').querySelector('.circle').textContent = '1';
+  document.getElementById('stepReview').className = 'approval-step';
+  document.getElementById('stepReview').querySelector('.circle').textContent = '2';
+  document.getElementById('approvalComment').textContent = '已驳回 — 原因：价格偏高，建议调整折扣至 5% · 售前总监 王建国';
+  document.getElementById('approvalActions').style.display = 'none';
+  showToast('报价单已驳回，提交人已收到通知','warning');
+}
+
+/* ═══════════════════════════════
+   Bid
+   ═══════════════════════════════ */
+function switchBidSection(el){
+  document.querySelectorAll('.bid-outline-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function generateBidContent(){
+  document.getElementById('bidEditor').innerHTML = `<h3>第 3 章 技术方案 (AI 生成)</h3><p>&nbsp;</p><h4>3.1 项目理解</h4><p>本项目旨在为某省电力公司建设智慧售电营销平台。基于网新恒天在电力交易领域十余年的积累。</p><p>&nbsp;</p><h4>3.2 总体技术架构</h4><p>采用"前-中-后"三端分离架构。前端面向售电公司与用电客户，中台基于恒天 AlphaDP 实现数据融合与智能决策。</p><p>&nbsp;</p><h4>3.3 核心功能模块</h4><p><strong>3.3.1 客户管理</strong> — 用电客户注册、档案管理、用电负荷分析</p><p><strong>3.3.2 交易管理</strong> — 双边协商、集中竞价、挂牌交易</p><p><strong>3.3.3 结算管理</strong> — 日清分、月结算、偏差考核</p><p><strong>3.3.4 风险管控</strong> — 信用评估、预警监控、合规审查</p>`;
+  showToast('AI 已自动填充技术方案内容','success');
+}
+
+function parseRFP(){
+  document.getElementById('rfpUploadZone').style.border = '2px solid var(--brand-accent)';
+  document.getElementById('rfpUploadZone').querySelector('.text').textContent = '正在解析招标文件...';
+  setTimeout(() => {
+    document.getElementById('rfpResult').style.display = 'block';
+    document.getElementById('rfpUploadZone').querySelector('.text').textContent = '解析完成！点击可重新上传';
+    showToast('招标文件解析完成，已生成应标 checklist','success');
+  }, 1200);
+}
+
+/* ═══════════════════════════════
+   KB
+   ═══════════════════════════════ */
+function selectKBCategory(el){
+  document.querySelectorAll('.kb-category').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function addTodoQuick(){ showToast('待办已添加'); }
+</script>
+
+</body>
+</html>
